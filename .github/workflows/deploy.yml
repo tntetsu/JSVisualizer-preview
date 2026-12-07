@@ -10,7 +10,7 @@ on:
 
 env:
   VISUALIZER_REF: multilang-2026.12.07.3          # JSVisualizer の feature/multilang（画面）
-  ENGINE_REF: multilang-lezer-2026.12.07          # JSInterpreter の feature/js-lezer（新しい JS のエンジン）
+  ENGINE_REF: multilang-lezer-2026.12.07.2          # JSInterpreter の feature/js-lezer（新しい JS のエンジン）
   INTERP_MASTER_REF: multilang-master-2026.11.25.2 # JSInterpreter の master（画面の package.json の file:../JSInterpreter を満たすため）
 
 permissions:
