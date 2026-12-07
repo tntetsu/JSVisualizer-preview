@@ -1,0 +1,71 @@
+name: Build and deploy the preview
+
+# JS の新しいエンジン（JSInterpreter の feature/js-lezer）で動く画面（JSVisualizer の feature/multilang）を、
+# タグから作って GitHub Pages に出す。学生が見ている JSVisualizer の Pages（main）とは別のサイト。
+# 出す版を変えるときは、下の env のタグを書き換えて push する（push でも手動の実行でも公開する）。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  VISUALIZER_REF: multilang-2026.12.07            # JSVisualizer の feature/multilang（画面）
+  ENGINE_REF: multilang-lezer-2026.12.07          # JSInterpreter の feature/js-lezer（新しい JS のエンジン）
+  INTERP_MASTER_REF: multilang-master-2026.11.25.2 # JSInterpreter の master（画面の package.json の file:../JSInterpreter を満たすため）
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+# ビルドとデプロイを別のジョブにする（PyVisualizer と同じ。1 つのジョブだと成果物が deploy-pages から見えないことがあった）
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      # 画面の build:interp は ../JSInterpreter-lezer を読むので、兄弟の配置で取る
+      - name: Clone the screen and the engine
+        run: |
+          cd ..
+          git clone --depth 1 --branch "$VISUALIZER_REF" https://github.com/tntetsu/JSVisualizer.git JSVisualizer-multilang
+          git clone --depth 1 --branch "$ENGINE_REF" https://github.com/tntetsu/JSInterpreter.git JSInterpreter-lezer
+          git clone --depth 1 --branch "$INTERP_MASTER_REF" https://github.com/tntetsu/JSInterpreter.git JSInterpreter
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # 新しいエンジンは @lezer/* を読み込むので、先に npm ci する（台帳 XR-037 の手当て）
+      - name: Install the engine dependencies
+        working-directory: ../JSInterpreter-lezer
+        run: npm ci
+
+      - name: Install the screen dependencies and build
+        working-directory: ../JSVisualizer-multilang
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy the site
+        run: cp -r ../JSVisualizer-multilang/web ./site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
