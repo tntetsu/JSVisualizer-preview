@@ -12,7 +12,7 @@ JS の新しいエンジン（パーサーは Lezer、評価器はジェネレ�
 
 | もの | リポジトリ | タグ |
 |---|---|---|
-| 画面 | JSVisualizer の `feature/multilang` | `multilang-2026.12.07` |
+| 画面 | JSVisualizer の `feature/multilang` | `multilang-2026.12.07.2` |
 | 新しい JS のエンジン | JSInterpreter の `feature/js-lezer` | `multilang-lezer-2026.12.07` |
 | 画面が参照する今の JS 版 | JSInterpreter の `master` | `multilang-master-2026.11.25.2` |
 
